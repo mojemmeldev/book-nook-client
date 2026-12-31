@@ -53,25 +53,28 @@ const Add_Book_Form = () => {
             toast.add({ title: "Please select a book cover image.", type: "error" });
             return;
         }
+        if (!formData.category) {
+            toast.add({ title: "Please select a category.", type: "error" });
+            return;
+        }
 
         setLoading(true);
         try {
             const form = e.currentTarget;
             const bookData = new FormData(form);
 
-            const totalCopies = Math.max(1, Number(bookData.get("totalCopies")) || 1);
+            const rawCopies = bookData.get("totalCopies");
+            const totalCopies = Number(rawCopies);
+            if (!Number.isInteger(totalCopies) || totalCopies < 0) {
+                toast.add({ title: "Total copies must be a non-negative whole number.", type: "error" });
+                return;
+            }
             const book = {
-                title: bookData.get("title") as string,
-                author: bookData.get("author") as string,
-                category: bookData.get("category") as string,
-                description: bookData.get("description") as string,
+                title: String(bookData.get("title") || "").trim(),
+                author: String(bookData.get("author") || "").trim(),
+                category: String(formData.category || "").trim(),
+                description: String(bookData.get("description") || "").trim(),
                 totalCopies,
-                availableCopies: totalCopies,
-                // Date the book was added.
-                createdAt: new Date().toISOString(),
-                userName: user.name || "",
-                userEmail: user.email,
-                creatorEmail: user.email,
             };
 
             // Upload the cover image first, then send its URL with the book.
@@ -90,14 +93,11 @@ const Add_Book_Form = () => {
             },
             );
 
+            const data = await result.json().catch(() => null);
+
             if (!result.ok) {
-                throw new Error("Failed to add book.");
+                throw new Error(data?.message || "Failed to add book.");
             }
-
-            const data = await result.json();
-
-            console.log(book, "book");
-            console.log(data);
 
             toast.add({
                 title: "Book added",
@@ -228,7 +228,7 @@ const Add_Book_Form = () => {
                             id="totalCopies"
                             name="totalCopies"
                             type="number"
-                            min={1}
+                            min={0}
                             step={1}
                             placeholder="How many copies does the library own?"
                             value={formData.totalCopies}

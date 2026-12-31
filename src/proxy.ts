@@ -11,8 +11,9 @@ export async function proxy(request: NextRequest) {
     const user = session?.user
     if (!user) {
         // Store the original URL so we can send the user back after sign-in
-        const signInUrl = new URL('/sign-in', request.url)
-        signInUrl.searchParams.set('callbackUrl', request.nextUrl.pathname)
+        const signInUrl = new URL('/login', request.url)
+        const nextPath = `${request.nextUrl.pathname}${request.nextUrl.search}`
+        signInUrl.searchParams.set('callbackUrl', nextPath)
         return NextResponse.redirect(signInUrl)
     }
 

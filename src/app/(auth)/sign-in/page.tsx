@@ -21,17 +21,34 @@ import { toast } from "@/components/ui/toast";
 import { signIn } from "@/lib/auth-client";
 import { GoogleButton } from "@/components/auth/google-button";
 
+function safeCallbackUrl(value: string | null): string {
+  if (!value) return "/";
+  // Allow only internal paths to prevent open redirects.
+  if (!value.startsWith("/") || value.startsWith("//")) return "/";
+  try {
+    const url = new URL(value, "http://localhost");
+    const path = `${url.pathname}${url.search}${url.hash}`;
+    // Avoid redirect loops back to auth pages.
+    if (path.startsWith("/sign-in") || path.startsWith("/login") || path.startsWith("/sign-up") || path.startsWith("/register")) {
+      return "/";
+    }
+    return path;
+  } catch {
+    return "/";
+  }
+}
+
 function SignInContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   // Desired destination if redirected, otherwise home page ("/")
-  const targetRoute =
+  const targetRoute = safeCallbackUrl(
     searchParams.get("callbackUrl") ||
-    searchParams.get("redirect") ||
-    searchParams.get("from") ||
-    searchParams.get("returnUrl") ||
-    "/";
+      searchParams.get("redirect") ||
+      searchParams.get("from") ||
+      searchParams.get("returnUrl")
+  );
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -126,12 +143,19 @@ function SignInContent() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
-                <Link
-                  href="/forgot-password"
+                <button
+                  type="button"
+                  onClick={() =>
+                    toast.add({
+                      title: "Password reset not available",
+                      description: "Password reset is not configured for this demo. Please sign in with Google or contact support.",
+                      type: "info",
+                    })
+                  }
                   className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
                   Forgot password?
-                </Link>
+                </button>
               </div>
 
               <Input

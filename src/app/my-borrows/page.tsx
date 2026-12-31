@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { API_BASE } from "@/lib/api";
@@ -16,7 +16,7 @@ export default function  MyBorrowsPage() {
   const [failed, setFailed] = useState(false);
 
   // Load the borrows that belong to the logged-in user from the backend.
-  // Uses GET /books/borrows/:email â€” the server matches on the `email` field
+  // Uses GET /borrows Ã¢â‚¬â€ the server matches on the `email` field
   // that the booking form stores with each borrow. The better-auth JWT is
   // sent as a Bearer token so the backend can verify the session.
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function  MyBorrowsPage() {
     (async () => {
       const headers = await authHeaders();
       fetch(
-        `${API_BASE}/books/borrows/${encodeURIComponent(
+        `${API_BASE}/borrows?email=${encodeURIComponent(
           user.email,
         )}`,
         {
@@ -93,7 +93,7 @@ export default function  MyBorrowsPage() {
 
       {failed && (
         <div className="mt-8 rounded-lg border border-dashed p-12 text-center text-sm text-muted-foreground">
-          Couldn&apos;t load your borrows right now â€” check that the backend
+          Couldn&apos;t load your borrows right now Ã¢â‚¬â€ check that the backend
           server is running.
         </div>
       )}
@@ -127,3 +127,5 @@ export default function  MyBorrowsPage() {
     </div>
   );
 }
+
+

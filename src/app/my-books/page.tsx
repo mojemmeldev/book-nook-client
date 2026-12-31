@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useEffect, useState } from "react";
 import { API_BASE } from "@/lib/api";
@@ -102,7 +102,7 @@ export default function MyBooksPage() {
 
       {failed && (
         <div className="mt-8 rounded-lg border border-dashed p-12 text-center text-sm text-muted-foreground">
-          Couldn&apos;t load your books right now — check that the backend server
+          Couldn&apos;t load your books right now â€” check that the backend server
           is running.
         </div>
       )}
@@ -142,3 +142,4 @@ export default function MyBooksPage() {
     </div>
   );
 }
+

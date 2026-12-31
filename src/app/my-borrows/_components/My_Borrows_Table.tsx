@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { API_BASE } from "@/lib/api";
@@ -55,7 +55,7 @@ function My_Borrows_Row({ borrow, onReturned }: BorrowRowProps) {
     try {
       const headers = await authHeaders();
       const res = await fetch(
-        `${API_BASE}/books/borrows/${borrow._id}`,
+        `${API_BASE}/borrows/${borrow._id}`,
         { method: "DELETE", headers },
       );
 
@@ -63,7 +63,7 @@ function My_Borrows_Row({ borrow, onReturned }: BorrowRowProps) {
 
       toast.add({
         title: "Book returned",
-        description: `â€œ${title}â€ has been removed from your borrows.`,
+        description: `Ã¢â‚¬Å“${title}Ã¢â‚¬Â has been removed from your borrows.`,
         type: "success",
       });
 
@@ -127,12 +127,12 @@ function My_Borrows_Row({ borrow, onReturned }: BorrowRowProps) {
 
       {/* Borrow Date */}
       <TableCell className="whitespace-nowrap text-muted-foreground">
-        {borrow.borrowDate?.trim() || "â€”"}
+        {borrow.borrowDate?.trim() || "Ã¢â‚¬â€"}
       </TableCell>
 
       {/* Return Date */}
       <TableCell className="whitespace-nowrap text-muted-foreground">
-        {borrow.returnDate?.trim() || "â€”"}
+        {borrow.returnDate?.trim() || "Ã¢â‚¬â€"}
       </TableCell>
 
       {/* Return Book */}
@@ -194,3 +194,4 @@ export default function My_Borrows_Table({
     </Table>
   );
 }
+

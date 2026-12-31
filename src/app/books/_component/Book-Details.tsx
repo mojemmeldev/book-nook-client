@@ -31,7 +31,7 @@ export type Book = {
     };
 };
 
-const BookDetails = ({ book }: { book: Book }) => {
+const BookDetails = ({ book, onBorrowed }: { book: Book; onBorrowed?: () => void }) => {
     const addedByName =
         book.userName || book.addedBy?.name || "Unknown";
 
@@ -121,7 +121,7 @@ const BookDetails = ({ book }: { book: Book }) => {
                                 </div>
 
                                 {/* Borrow Button + Modal */}
-                                <BorrowDialog book={book} />
+                                <BorrowDialog book={book} onBorrowed={onBorrowed} />
 
                                 {/* Copies left in the library */}
                                 <p className="text-sm text-muted-foreground">

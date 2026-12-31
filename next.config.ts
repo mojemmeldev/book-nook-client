@@ -13,17 +13,11 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    // Dummy image sources — replace with your own storage later.
+    // Allow common remote image sources (ImgBB, Google profile photos, demo covers).
     remotePatterns: [
       { protocol: "https", hostname: "**" },
-      { protocol: "https", hostname: "**" },
-      // Book covers uploaded through the Add Book form (imgbb).
-      { protocol: "https", hostname: "**" },
-      { protocol: "https", hostname: "**" },
+      { protocol: "http", hostname: "**" },
     ],
-  },
-  experimental: {
-    agentFeedback: true,
   },
   reactCompiler: true,
   turbopack: {

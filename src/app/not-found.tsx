@@ -1,5 +1,10 @@
 import Link from "next/link";
 import { BookOpen, Home } from "lucide-react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Page Not Found",
+};
 
 /**
  * Custom 404 page — shown for any route that does not exist.

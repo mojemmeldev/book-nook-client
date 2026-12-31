@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { API_BASE } from "@/lib/api";
@@ -29,7 +29,7 @@ function toDateInput(date: Date): string {
     return date.toISOString().slice(0, 10);
 }
 
-const BorrowDialog = ({ book }: { book: Book }) => {
+const BorrowDialog = ({ book, onBorrowed }: { book: Book; onBorrowed?: () => void }) => {
     const { data: session, isPending } = useSession();
     const user = session?.user;
     const router = useRouter();
@@ -46,7 +46,7 @@ const BorrowDialog = ({ book }: { book: Book }) => {
         null,
     );
 
-    /** Copies left to borrow — 0 means the book is out of stock. */
+    /** Copies left to borrow â€” 0 means the book is out of stock. */
     const copiesLeft = book.availableCopies ?? book.totalCopies ?? 1;
     const isUnavailable = copiesLeft <= 0;
 
@@ -77,11 +77,11 @@ const BorrowDialog = ({ book }: { book: Book }) => {
         setIsSubmitting(true);
 
         try {
-            // JWT — the backend verifies the Better Auth token on this route.
+            // JWT â€” the backend verifies the Better Auth token on this route.
             const headers = await authHeaders();
 
             const res = await fetch(
-                `${API_BASE}/books/borrows`,
+                `${API_BASE}/borrows`,
                 {
                     method: "POST",
                     headers: {
@@ -103,7 +103,7 @@ const BorrowDialog = ({ book }: { book: Book }) => {
 
             if (!res.ok) {
                 // The backend explains why (409 = already borrowed, 401 = no
-                // session, 403 = no copies left, …).
+                // session, 403 = no copies left, â€¦).
                 let message = `Request failed with status ${res.status}`;
                 try {
                     const data = (await res.json()) as {
@@ -112,7 +112,7 @@ const BorrowDialog = ({ book }: { book: Book }) => {
                     };
                     message = data.message || data.error || message;
                 } catch {
-                    // Non-JSON body — keep the status message.
+                    // Non-JSON body â€” keep the status message.
                 }
 
                 if (res.status === 401) {
@@ -124,12 +124,13 @@ const BorrowDialog = ({ book }: { book: Book }) => {
 
             toast.add({
                 title: "Book borrowed",
-                description: `“${book.title}” was added to your borrows — please return it by ${returnDate}.`,
+                description: `â€œ${book.title}â€ was added to your borrows â€” please return it by ${returnDate}.`,
                 type: "success",
             });
 
             setIsOpen(false);
-            // Refresh so the copies counter on the page updates immediately.
+            // Update the page immediately (client page) and also refresh server caches.
+            onBorrowed?.();
             router.refresh();
         } catch (err) {
             toast.add({
@@ -173,7 +174,7 @@ const BorrowDialog = ({ book }: { book: Book }) => {
                         Borrow This Book
                     </DialogTitle>
                     <DialogDescription>
-                        You are borrowing “{book.title}”. Please return it by{" "}
+                        You are borrowing â€œ{book.title}â€. Please return it by{" "}
                         {returnDate}.
                     </DialogDescription>
                 </DialogHeader>
@@ -212,7 +213,7 @@ const BorrowDialog = ({ book }: { book: Book }) => {
                         </div>
 
                         <div className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-                            Borrowed on <b>{borrowDate}</b> — due back{" "}
+                            Borrowed on <b>{borrowDate}</b> â€” due back{" "}
                             <b>{returnDate}</b>.
                         </div>
 
@@ -249,7 +250,7 @@ const BorrowDialog = ({ book }: { book: Book }) => {
                                 className="mt-0.5 size-4 shrink-0"
                                 aria-hidden="true"
                             />
-                            Please sign in to borrow books — your name and
+                            Please sign in to borrow books â€” your name and
                             email will be attached to the borrow.
                         </p>
 
@@ -282,3 +283,4 @@ const BorrowDialog = ({ book }: { book: Book }) => {
 };
 
 export default BorrowDialog;
+

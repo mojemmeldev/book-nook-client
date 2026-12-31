@@ -33,6 +33,7 @@ export function GoogleButton({
         provider: "google",
         callbackURL,
         newUserCallbackURL,
+        errorCallbackURL: "/auth/error",
       });
 
       if (error) {

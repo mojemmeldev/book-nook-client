@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { jwt } from "better-auth/plugins"
+import { jwt } from "better-auth/plugins";
 
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
@@ -8,7 +8,7 @@ const client = new MongoClient(process.env.MONGODB_URI as string);
 const db = client.db(process.env.AUTH_DB_NAME || "book-nook-user");
 
 export const auth = betterAuth({
-      emailAndPassword: {
+  emailAndPassword: {
     enabled: true,
     // Assignment password rule: at least 6 characters (plus upper + lower
     // case, which the sign-up form checks before submitting).
@@ -21,6 +21,25 @@ export const auth = betterAuth({
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
+  },
+
+  // Account linking is enabled for explicit, user-initiated linking (e.g. a
+  // logged-in email/password user linking Google from My Profile via
+  // authClient.linkSocial). Implicit auto-linking on Google sign-in is still
+  // blocked when the local account's email is not verified
+  // (requireLocalEmailVerified defaults to true) — this prevents account
+  // takeover via an unverified social email. Different-email linking stays off.
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+      allowDifferentEmails: false,
+    },
+  },
+
+  // Friendly error page instead of BetterAuth's default technical error screen.
+  onAPIError: {
+    errorURL: "/auth/error",
   },
 
   // Resolve the public origin from each incoming request instead of a single
@@ -37,14 +56,12 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
   }),
-   plugins: [
-        jwt(), 
-    ], 
-    session:{
-      cookieCache: {
-        enabled:true, 
-        strategy:"jwt",
-        maxAge: 60*60*24*7, // 7 days
-      }
-    }
+  plugins: [jwt()],
+  session: {
+    cookieCache: {
+      enabled: true,
+      strategy: "jwt",
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+    },
+  },
 });

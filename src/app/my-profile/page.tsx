@@ -1,18 +1,61 @@
 "use client";
 
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { BookOpen, BookmarkCheck, PlusCircle, User, Mail, ShieldCheck } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { BookOpen, BookmarkCheck, Link2, Loader2, PlusCircle, User, Mail, ShieldCheck } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
+import { toast } from "@/components/ui/toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
 
-export default function MyProfilePage() {
+function MyProfileContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
+  const [linkingGoogle, setLinkingGoogle] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("linked") === "google") {
+      toast.add({
+        title: "Google account linked",
+        description: "You can now sign in with Google for this BookNook account.",
+        type: "success",
+      });
+      router.replace("/my-profile");
+    }
+  }, [searchParams, router]);
+
+  const handleLinkGoogle = async () => {
+    setLinkingGoogle(true);
+    try {
+      const { error } = await authClient.linkSocial({
+        provider: "google",
+        callbackURL: "/my-profile?linked=google",
+        errorCallbackURL: "/auth/error",
+      });
+      if (error) {
+        toast.add({
+          title: "Could not link Google",
+          description: error.message || "Please try again.",
+          type: "error",
+        });
+        setLinkingGoogle(false);
+      }
+      // On success, BetterAuth redirects to Google then back to callbackURL.
+    } catch {
+      toast.add({
+        title: "Could not link Google",
+        description: "Something went wrong. Please try again.",
+        type: "error",
+      });
+      setLinkingGoogle(false);
+    }
+  };
 
   if (isPending) {
     return (
@@ -109,6 +152,25 @@ export default function MyProfilePage() {
                   <p className="text-sm font-medium">{user.email}</p>
                 </div>
               </div>
+
+              <div className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-medium">Google account</p>
+                  <p className="text-xs text-muted-foreground">
+                    Link Google after signing in with your password. This keeps your existing account and data.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleLinkGoogle}
+                  disabled={linkingGoogle}
+                  className="shrink-0"
+                >
+                  {linkingGoogle ? <Loader2 className="size-4 animate-spin" /> : <Link2 className="size-4" />}
+                  {linkingGoogle ? "Connecting..." : "Link Google account"}
+                </Button>
+              </div>
             </CardContent>
           </Card>
 
@@ -147,3 +209,18 @@ export default function MyProfilePage() {
   );
 }
 
+export default function MyProfilePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <div className="h-16 w-16">
+            <Spinner />
+          </div>
+        </div>
+      }
+    >
+      <MyProfileContent />
+    </Suspense>
+  );
+}
